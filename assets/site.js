@@ -53,7 +53,7 @@
 
     var gate = P(CG.roads[0].pts[0]), cul = P(CG.roads[3].pts[CG.roads[3].pts.length - 1]);
     var j1 = P(CG.roads[0].pts[CG.roads[0].pts.length - 1]);
-    el("circle", { cx: cul[0], cy: cul[1], r: 22, fill: "#3a3f44", stroke: "#6f777d", "stroke-width": 2 }, layers.edge);
+    el("circle", { cx: cul[0], cy: cul[1], r: 22, fill: "#1d5465", stroke: "#4d8fa0", "stroke-width": 2 }, layers.edge);
     el("rect", { x: gate[0] - 7, y: gate[1] - 7, width: 14, height: 14, class: "map-dot", transform: "rotate(45 " + gate[0] + " " + gate[1] + ")" }, layers.lab);
     function label(x, y, t, cls, anchor) { var n = el("text", { x: x, y: y, class: "map-label " + (cls || ""), "text-anchor": anchor || "start" }, layers.lab); n.textContent = t; }
     label(gate[0] + 14, gate[1] + 20, "Gate at Twin Lakes Rd", "", "start");
@@ -134,7 +134,7 @@
     var bw = (W - L - 10) / n;
     [0, .25, .5, .75, 1].forEach(function (t) {
       var vv = max * t, yy = Y(vv);
-      el("line", { x1: L, x2: W - 6, y1: yy, y2: yy, stroke: "#dfe5e1" }, svg);
+      el("line", { x1: L, x2: W - 6, y1: yy, y2: yy, stroke: "#d5e6e4" }, svg);
       var tx = el("text", { x: L - 8, y: yy + 4, "text-anchor": "end" }, svg); tx.textContent = "$" + Math.round(vv / 1000) + "k";
     });
     var yr0 = new Date().getFullYear();
@@ -159,7 +159,7 @@
     function X(y) { return L + (W - L - R) * y / yrs; }
     function Y(pci) { return T + (H - T - B) * (1 - pci / 100); }
     el("rect", { x: L, y: Y(100), width: W - L - R, height: Y(70) - Y(100), class: "band-good" }, svg);
-    [0, 25, 50, 70, 100].forEach(function (p) { var t = el("text", { x: L - 8, y: Y(p) + 4, "text-anchor": "end" }, svg); t.textContent = p; el("line", { x1: L, x2: W - R, y1: Y(p), y2: Y(p), stroke: "#dfe5e1" }, svg); });
+    [0, 25, 50, 70, 100].forEach(function (p) { var t = el("text", { x: L - 8, y: Y(p) + 4, "text-anchor": "end" }, svg); t.textContent = p; el("line", { x1: L, x2: W - R, y1: Y(p), y2: Y(p), stroke: "#d5e6e4" }, svg); });
     [0, 5, 10, 15, 20, 25, 30].forEach(function (y) { var t = el("text", { x: X(y), y: H - 14, "text-anchor": "middle" }, svg); t.textContent = 2007 + y; });
     var d = "";
     for (var y = 0; y <= yrs; y += .5) { var pci = 100 - 30 * Math.pow(y / 15, 2.1); pci = Math.max(8, pci); d += (y ? "L" : "M") + X(y).toFixed(1) + " " + Y(pci).toFixed(1); }
@@ -257,9 +257,9 @@
 
     /* color modes */
     var ramps = {
-      yr: ["#dce7e2", "#b4cdc2", "#84ab9b", "#568a77", "#2c5a4c", "#1c3d33"],
-      sold: ["#fbeec2", "#f6dd8a", "#f2bf2e", "#d99a12", "#a8710b"],
-      sf: ["#e1e5e8", "#bcc5cb", "#8e9aa3", "#5f6c76", "#37424b"]
+      yr: ["#dcf1e7", "#b3e0cb", "#7fc9a8", "#45ab82", "#14815f", "#0b4f3b"],
+      sold: ["#ffe9d9", "#ffcfae", "#ffab7e", "#ff7a54", "#d9482a"],
+      sf: ["#e1eefa", "#b9d6ef", "#82b4e0", "#4a88c4", "#245a91"]
     };
     var sfs = CG.lots.map(function (l) { return l.sf; }).sort(function (a, b) { return a - b; });
     function q(f) { return Math.round(sfs[Math.floor(f * (sfs.length - 1))] / 50) * 50; }
@@ -294,7 +294,7 @@
       var m = modes[mode], ramp = ramps[mode], counts = [];
       Object.keys(polys).forEach(function (k) {
         var l = byLot[k], i = m.idx(l); counts[i] = (counts[i] || 0) + 1;
-        var fill = ramp[i]; polys[k].path.style.fill = fill; polys[k].text.style.fill = dark(fill) ? "#fff" : "#2b2f33";
+        var fill = ramp[i]; polys[k].path.style.fill = fill; polys[k].text.style.fill = dark(fill) ? "#fff" : "#103846";
       });
       legend.innerHTML = ramp.map(function (c, i) { return "<li><i style='background:" + c + "'></i>" + m.label(i) + "<small>" + (counts[i] || 0) + "</small></li>"; }).join("");
     }
