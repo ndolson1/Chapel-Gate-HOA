@@ -89,7 +89,7 @@
     var fmt = {
       cost: money, years: function (v) { return v + (v == 1 ? " year" : " years"); },
       infl: function (v) { return v + "%"; }, rate: function (v) { return v + "%"; },
-      share: function (v) { return v + "%"; }, loan: function (v) { return v + "%"; }, term: function (v) { return v + " years"; }
+      share: function (v) { return v + "%"; }, fee: function (v) { return v.toFixed(2) + "%"; }, loan: function (v) { return v + "%"; }, term: function (v) { return v + " years"; }
     };
     function v(k) { return parseFloat(f[k].value) || 0; }
     function update() {
@@ -97,21 +97,25 @@
       var cost = v("cost"), n = Math.max(1, v("years")), infl = v("infl") / 100, i = v("rate") / 100;
       var bal = v("balance"), lots = Math.max(1, v("lots")), share = v("share") / 100;
       var loanR = v("loan") / 100 / 12, term = v("term") * 12;
+      var feeYr = v("price") * v("fee") / 100 * v("sales");
       var fut = cost * Math.pow(1 + infl, n);
       var target = fut * share;
       var grown = bal * Math.pow(1 + i, n);
       var need = Math.max(0, target - grown);
-      var annual = i > 0 ? need * i / (Math.pow(1 + i, n) - 1) : need / n;
+      var total = i > 0 ? need * i / (Math.pow(1 + i, n) - 1) : need / n;
+      var annual = Math.max(0, total - feeYr);
       var reserveEnd = share > 0 ? Math.max(target, grown) : grown;
       var gap = Math.max(0, fut - reserveEnd);
       var loanPmt = gap > 0 ? (loanR > 0 ? gap * loanR / (1 - Math.pow(1 + loanR, -term)) : gap / term) : 0;
       out.future.textContent = money(fut);
       out.perlotyr.textContent = money(annual / lots);
+      out.newdues.textContent = money(v("dues") / 3 + annual / lots / 12);
+      out.feeyr.textContent = money(feeYr);
       out.perlotmo.textContent = money(annual / lots / 12);
       out.assess.textContent = money(gap / lots);
       out.loanmo.textContent = money(loanPmt / lots);
       out.loanint.textContent = money(Math.max(0, loanPmt * term - gap));
-      drawBars(chart, n, bal, i, annual, fut, target);
+      drawBars(chart, n, bal, i, Math.max(total, feeYr), fut, target);
     }
     [].forEach.call(root.querySelectorAll("input"), function (x) { x.addEventListener("input", update); });
     var reset = root.querySelector("[data-reset]");

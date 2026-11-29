@@ -209,6 +209,9 @@ footer a { color: #fff; }
 @media (max-width: 600px) {
   .bar nav { gap: .9rem; font-size: .88rem; }
   .docket a { grid-template-columns: 1fr; gap: .4rem; }
+  .docket .status { justify-self: start; }
+  .bar { flex-wrap: wrap; }
+  .bar nav a { white-space: nowrap; }
   .steps li { grid-template-columns: 2.2rem minmax(0, 1fr); }
   .steps .yr { grid-column: 2; }
   .steps p { grid-column: 2; }
