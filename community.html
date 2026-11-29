@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our community | Chapel Gate HOA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b2f33'/%3E%3Cpath d='M16 4v24' stroke='%23f2bf2e' stroke-width='3' stroke-dasharray='5 4'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 28V14a10 10 0 0 1 20 0v14" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M16 9v19" stroke="#f2bf2e" stroke-width="2.5" stroke-dasharray="4 3"/></svg>Chapel Gate HOA</a>
+  <nav aria-label="Main">
+    <a href="./">Proposals</a>
+    <a href="community.html" aria-current="page">Our community</a>
+    <a href="proposals/road-plan.html">Road plan</a>
+  </nav>
+</header>
+
+<main>
+  <div class="doc-head">
+    <div class="wrap">
+      <h1>Our community, by the numbers</h1>
+      <p>What York County's parcel and street records say about Chapel Gate: how many homes, how old they are, and how much road the association looks after.</p>
+      <p class="meta">Records pulled November 29, 2026. Owner names and appraised values are left off this public page.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="section">
+      <h2>49 lots, one plat</h2>
+      <p>The county lists 49 lots with homes on them, numbered 1 through 49 with no gaps, all described as "Chapel Gate Sub off Twin Lakes Road" and filed as Chapel Gate subdivision, phase 1. No vacant lots turned up on either street, and the HOA's own common-area and road parcels aren't in this layer, so the board should confirm both against the recorded plat. 27 front Emma Grace Lane and 22 front Chapel Gate Drive. Lots run from 0.31 to 1.09 acres, with the largest at the north end of Emma Grace Lane around the cul-de-sac.</p>
+      <p>Most lots reference plat book D249, page 6. A few cite earlier plats (147-287, 154-88 and 159-125), which suggests the subdivision plat was re-recorded during the 2008 to 2010 slowdown. A 2010 deed in lieu of foreclosure on lot 4 points the same way: the original development stalled before the neighborhood was built out.</p>
+    </section>
+
+    <section class="section">
+      <h2>When the homes were built</h2>
+      <p>Four homes went up in 2008. Building then paused and picked back up in 2011, with the last home finished in 2015. The streets themselves date from the first phase, so the pavement is likely around 19 years old in 2026 and older than any house except the first four.</p>
+      <svg class="yr-chart" role="img" aria-label="Homes built per year: 2008, 4; 2009 and 2010, none; 2011, 11; 2012, 13; 2013, 10; 2014, 10; 2015, 1."></svg>
+    </section>
+
+    <section class="section">
+      <h2>The roads we maintain</h2>
+      <p>The county's street layer lists both streets with a maintenance owner of <strong>Private</strong>, a 25 mph local road classification, and a location in unincorporated York County. Together they come to 2,982 feet of centerline, a little over half a mile.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Street</th><th>Segment</th><th>House numbers</th><th class="r">Centerline (ft)</th></tr></thead>
+        <tbody>
+          <tr><td>Chapel Gate Dr</td><td>Gate at Twin Lakes Rd to the Emma Grace junction</td><td>2101–2143</td><td class="r">484</td></tr>
+          <tr><td>Chapel Gate Dr</td><td>West loop, back to Emma Grace</td><td>2145–2233</td><td class="r">1,115</td></tr>
+          <tr><td>Emma Grace Ln</td><td>South section, between the two junctions</td><td>2301–2364</td><td class="r">731</td></tr>
+          <tr><td>Emma Grace Ln</td><td>North section to the cul-de-sac</td><td>2365–2437</td><td class="r">653</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="3">Total</td><td class="r">2,982</td></tr></tfoot>
+      </table>
+      </div>
+      <p class="small muted">Centerline length doesn't include the cul-de-sac bulb or the gate entry. The road plan adds an allowance for both when estimating paved area.</p>
+    </section>
+
+    <section class="section">
+      <h2>Every lot</h2>
+      <div class="lot-filter" role="group" aria-label="Filter by street">
+        <button type="button" aria-pressed="true" data-street="">All 49</button>
+        <button type="button" aria-pressed="false" data-street="Emma Grace">Emma Grace Ln</button>
+        <button type="button" aria-pressed="false" data-street="Chapel Gate">Chapel Gate Dr</button>
+      </div>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th class="r">Lot</th><th>Address</th><th class="r">Built</th><th class="r">Acres</th><th class="r">Finished sq ft</th></tr></thead>
+        <tbody id="lot-rows"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Where this came from</h2>
+      <ul class="sources">
+        <li>Parcel and building data: <a href="https://crh-vmw-gisvdr1.cityofrockhillsc.gov/arcgis/rest/services/DynamicStaticServices/DynamicService/MapServer/12">City of Rock Hill GIS, Parcels_YearBuilt layer</a> (joined from York County parcel and building records).</li>
+        <li>Street ownership and length: <a href="https://crh-vmw-gisvdr1.cityofrockhillsc.gov/arcgis/rest/services/DynamicStaticServices/DynamicService/MapServer/2">City of Rock Hill GIS, Street_Owner layer</a>.</li>
+        <li>York County land records service: <a href="https://maps.yorkcounty.gov/arcgis/rest/services/AGOservices/Landrecords_Service/MapServer">maps.yorkcounty.gov</a>.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><p>Prepared for the Chapel Gate HOA board. GIS records can lag recorded deeds and plats; the York County Register of Deeds holds the official plat.</p></div>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
