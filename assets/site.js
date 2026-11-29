@@ -189,21 +189,41 @@
     });
   }
 
-  function lotTable(tbody, buttons) {
-    function render(street) {
-      var rows = CG.lots.filter(function (l) { return !street || l.a.indexOf(street) > -1; });
-      tbody.innerHTML = rows.map(function (l) {
-        return "<tr><td class='r'>" + l.lot + "</td><td>" + l.a + "</td><td class='r'>" + l.yr + "</td><td class='r'>" + l.ac.toFixed(2) + "</td><td class='r'>" + l.sf.toLocaleString() + "</td></tr>";
-      }).join("");
+  function lotTable(list, root) {
+    var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function date(s) { if (!s) return "None on file"; var p = s.split("-"); return MON[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
+    function card(l) {
+      var priced = l.sp && l.sp > 20000;
+      var price = !l.sd ? "" : priced ? money(l.sp) : "No price";
+      var ppsf = priced && l.sf ? money(l.sp / l.sf) + " per sq ft" : "";
+      var age = 2026 - l.yr;
+      return "<li class='lot-card'><header><span class='lot-no'>Lot " + l.lot + "</span><span class='lot-addr'>" + l.a + "</span></header><dl>" +
+        "<dt>Built</dt><dd>" + l.yr + " (" + age + " yrs)</dd>" +
+        "<dt>Lot size</dt><dd>" + l.ac.toFixed(2) + " acres</dd>" +
+        "<dt>Finished</dt><dd>" + l.sf.toLocaleString() + " sq ft</dd>" +
+        "<dt>Last sold</dt><dd class='sold'>" + date(l.sd) + "</dd>" +
+        (price ? "<dt>Sale price</dt><dd>" + price + "</dd>" : "") +
+        (ppsf ? "<dt>Per sq ft</dt><dd>" + ppsf.replace(" per sq ft", "") + "</dd>" : "") +
+        "</dl></li>";
     }
-    [].forEach.call(buttons, function (b) {
-      b.addEventListener("click", function () {
-        [].forEach.call(buttons, function (x) { x.setAttribute("aria-pressed", "false"); });
-        b.setAttribute("aria-pressed", "true");
-        render(b.dataset.street);
+    var street = "", sort = "lot";
+    function render() {
+      var rows = CG.lots.filter(function (l) { return !street || l.a.indexOf(street) > -1; });
+      rows.sort(sort === "sold" ? function (x, y) { return (y.sd || "").localeCompare(x.sd || "") || x.lot - y.lot; } : function (x, y) { return x.lot - y.lot; });
+      list.innerHTML = rows.map(card).join("");
+    }
+    [].forEach.call(root.querySelectorAll(".lot-filter"), function (group) {
+      var btns = group.querySelectorAll("button");
+      [].forEach.call(btns, function (b) {
+        b.addEventListener("click", function () {
+          [].forEach.call(btns, function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          if ("street" in b.dataset) street = b.dataset.street; else sort = b.dataset.sort;
+          render();
+        });
       });
     });
-    render("");
+    render();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -212,6 +232,6 @@
     var c = document.querySelector(".calc"); if (c) calculator(c);
     var lc = document.querySelector(".life"); if (lc) lifeCurve(lc);
     var yc = document.querySelector(".yr-chart"); if (yc) yearChart(yc);
-    var tb = document.getElementById("lot-rows"); if (tb) lotTable(tb, document.querySelectorAll(".lot-filter button"));
+    var lg = document.getElementById("lot-cards"); if (lg) lotTable(lg, document.getElementById("lots"));
   });
 })();
