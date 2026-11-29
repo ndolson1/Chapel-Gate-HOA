@@ -189,31 +189,33 @@
     });
   }
 
+  /* ---------------- Lot cards, shared by the list and the map ---------------- */
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function fmtDate(s) { if (!s) return "None on file"; var p = s.split("-"); return MON[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
+  function lotCard(l) {
+    var priced = l.sp && l.sp > 20000;
+    var m = /^(\d+)\s+(.*)$/.exec(l.a) || [0, "", l.a];
+    var emma = l.a.indexOf("Emma Grace") > -1;
+    var sale;
+    if (!l.sd) sale = "<span class='sale-none'>No sale on file</span>";
+    else sale = "<span class='sale-date'>" + fmtDate(l.sd) + "</span>" +
+      (priced ? "<span class='sale-price'>" + money(l.sp) + "<small>" + money(l.sp / l.sf) + " per sq ft</small></span>"
+              : "<span class='sale-none'>No price recorded</span>");
+    return "<li class='lot-card " + (emma ? "st-emma" : "st-chapel") + "'>" +
+      "<header><span class='lot-num'>" + m[1] + "</span><span class='lot-street'>" + m[2] + "</span><span class='lot-tag'>Lot " + l.lot + "</span></header>" +
+      "<ul class='lot-stats'>" +
+      "<li><b>" + l.yr + "</b><span>built, " + (2026 - l.yr) + " yrs</span></li>" +
+      "<li><b>" + l.sf.toLocaleString() + "</b><span>sq ft</span></li>" +
+      "<li><b>" + l.ac.toFixed(2) + "</b><span>acres</span></li></ul>" +
+      "<div class='lot-sale'><span class='sale-label'>Last sold</span>" + sale + "</div></li>";
+  }
+
   function lotTable(list, root) {
-    var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    function date(s) { if (!s) return "None on file"; var p = s.split("-"); return MON[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
-    function card(l) {
-      var priced = l.sp && l.sp > 20000;
-      var m = /^(\d+)\s+(.*)$/.exec(l.a) || [0, "", l.a];
-      var emma = l.a.indexOf("Emma Grace") > -1;
-      var sale;
-      if (!l.sd) sale = "<span class='sale-none'>No sale on file</span>";
-      else sale = "<span class='sale-date'>" + date(l.sd) + "</span>" +
-        (priced ? "<span class='sale-price'>" + money(l.sp) + "<small>" + money(l.sp / l.sf) + " per sq ft</small></span>"
-                : "<span class='sale-none'>No price recorded</span>");
-      return "<li class='lot-card " + (emma ? "st-emma" : "st-chapel") + "'>" +
-        "<header><span class='lot-num'>" + m[1] + "</span><span class='lot-street'>" + m[2] + "</span><span class='lot-tag'>Lot " + l.lot + "</span></header>" +
-        "<ul class='lot-stats'>" +
-        "<li><b>" + l.yr + "</b><span>built, " + (2026 - l.yr) + " yrs</span></li>" +
-        "<li><b>" + l.sf.toLocaleString() + "</b><span>sq ft</span></li>" +
-        "<li><b>" + l.ac.toFixed(2) + "</b><span>acres</span></li></ul>" +
-        "<div class='lot-sale'><span class='sale-label'>Last sold</span>" + sale + "</div></li>";
-    }
     var street = "", sort = "lot";
     function render() {
       var rows = CG.lots.filter(function (l) { return !street || l.a.indexOf(street) > -1; });
       rows.sort(sort === "sold" ? function (x, y) { return (y.sd || "").localeCompare(x.sd || "") || x.lot - y.lot; } : function (x, y) { return x.lot - y.lot; });
-      list.innerHTML = rows.map(card).join("");
+      list.innerHTML = rows.map(lotCard).join("");
     }
     [].forEach.call(root.querySelectorAll(".lot-filter"), function (group) {
       var btns = group.querySelectorAll("button");
@@ -229,12 +231,89 @@
     render();
   }
 
+  /* ---------------- Lot map: parcel outlines, colored by a chosen measure ---------------- */
+  function lotMap(root) {
+    var svg = root.querySelector(".lotmap-svg"), panel = root.querySelector(".lotmap-panel"), legend = root.querySelector(".lotmap-legend");
+    if (!svg || !CG.geo) return;
+    var byLot = {}; CG.lots.forEach(function (l) { byLot[l.lot] = l; });
+    var kx = Math.cos(35.0024 * Math.PI / 180);
+    var all = [];
+    Object.keys(CG.geo).forEach(function (k) { CG.geo[k].forEach(function (r) { all = all.concat(r); }); });
+    CG.roads.forEach(function (r) { all = all.concat(r.pts); });
+    var xs = all.map(function (p) { return p[0] * kx; }), ys = all.map(function (p) { return p[1]; });
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    var pad = 24, s = 1 / Math.max((maxX - minX), (maxY - minY)) * 700;
+    var W = (maxX - minX) * s + 2 * pad, H = (maxY - minY) * s + 2 * pad;
+    function P(p) { return [pad + (p[0] * kx - minX) * s, H - pad - (p[1] - minY) * s]; }
+    svg.setAttribute("viewBox", "0 0 " + W.toFixed(0) + " " + H.toFixed(0));
+
+    var gRoad = el("g", {}, svg), gLot = el("g", {}, svg), gLab = el("g", { "pointer-events": "none" }, svg);
+    CG.roads.forEach(function (r) {
+      var d = r.pts.map(function (p, j) { var q = P(p); return (j ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" ");
+      el("path", { d: d, class: "lm-road-edge", "stroke-width": 15 }, gRoad);
+      el("path", { d: d, class: "lm-road", "stroke-width": 12 }, gRoad);
+      el("path", { d: d, class: "lm-road-line", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, gRoad);
+    });
+
+    /* color modes */
+    var ramps = {
+      yr: ["#dce7e2", "#b4cdc2", "#84ab9b", "#568a77", "#2c5a4c", "#1c3d33"],
+      sold: ["#fbeec2", "#f6dd8a", "#f2bf2e", "#d99a12", "#a8710b"],
+      sf: ["#e1e5e8", "#bcc5cb", "#8e9aa3", "#5f6c76", "#37424b"]
+    };
+    var sfs = CG.lots.map(function (l) { return l.sf; }).sort(function (a, b) { return a - b; });
+    function q(f) { return Math.round(sfs[Math.floor(f * (sfs.length - 1))] / 50) * 50; }
+    var sfCut = [q(.2), q(.4), q(.6), q(.8)];
+    var modes = {
+      yr: { bins: [2008, 2011, 2012, 2013, 2014, 2015], idx: function (l) { return [2008, 2011, 2012, 2013, 2014, 2015].indexOf(l.yr); }, label: function (i) { return String([2008, 2011, 2012, 2013, 2014, 2015][i]); } },
+      sold: { labels: ["2011 to 2012", "2013 to 2014", "2015 to 2017", "2018 to 2020", "2021 to 2023"], idx: function (l) { var y = +(l.sd || "0").slice(0, 4); return y <= 2012 ? 0 : y <= 2014 ? 1 : y <= 2017 ? 2 : y <= 2020 ? 3 : 4; }, label: function (i) { return this.labels[i]; } },
+      sf: { idx: function (l) { var i = 0; while (i < 4 && l.sf >= sfCut[i]) i++; return i; }, label: function (i) { return i === 0 ? "under " + sfCut[0].toLocaleString() : i === 4 ? sfCut[3].toLocaleString() + " and up" : sfCut[i - 1].toLocaleString() + " to " + (sfCut[i] - 1).toLocaleString(); } }
+    };
+    var mode = "yr", polys = {}, active = null, pinned = null;
+    function dark(hex) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) < 140; }
+
+    Object.keys(CG.geo).forEach(function (k) {
+      var l = byLot[k]; if (!l) return;
+      var d = CG.geo[k].map(function (ring) { return ring.map(function (p, j) { var c = P(p); return (j ? "L" : "M") + c[0].toFixed(1) + " " + c[1].toFixed(1); }).join(" ") + "Z"; }).join(" ");
+      var path = el("path", { d: d, class: "lm-lot", tabindex: 0, role: "button", "aria-label": l.a + ", lot " + l.lot }, gLot);
+      var ring = CG.geo[k][0].map(P), cx = 0, cy = 0;
+      ring.forEach(function (c) { cx += c[0]; cy += c[1]; }); cx /= ring.length; cy /= ring.length;
+      var t = el("text", { x: cx.toFixed(1), y: (cy + 3.5).toFixed(1), "text-anchor": "middle", class: "lm-num" }, gLab); t.textContent = l.a.split(" ")[0];
+      polys[k] = { path: path, text: t };
+      function show() { active = k; panel.innerHTML = "<ul class='lot-grid one'>" + lotCard(l) + "</ul>"; mark(); }
+      path.addEventListener("mouseenter", function () { if (pinned === null) show(); });
+      path.addEventListener("focus", function () { if (pinned === null) show(); });
+      path.addEventListener("click", function () { pinned = (pinned === k) ? null : k; show(); });
+      path.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pinned = (pinned === k) ? null : k; show(); } });
+    });
+    svg.addEventListener("mouseleave", function () { if (pinned === null && active !== null) { active = null; panel.innerHTML = hint(); mark(); } });
+    function hint() { return "<p class='lotmap-hint'>Point at a home, or tap one, to see its card. Click a home to keep its card open.</p>"; }
+    function mark() { Object.keys(polys).forEach(function (k) { polys[k].path.classList.toggle("on", String(active) === k); polys[k].path.classList.toggle("pin", pinned === k); }); }
+
+    function paint() {
+      var m = modes[mode], ramp = ramps[mode], counts = [];
+      Object.keys(polys).forEach(function (k) {
+        var l = byLot[k], i = m.idx(l); counts[i] = (counts[i] || 0) + 1;
+        var fill = ramp[i]; polys[k].path.style.fill = fill; polys[k].text.style.fill = dark(fill) ? "#fff" : "#2b2f33";
+      });
+      legend.innerHTML = ramp.map(function (c, i) { return "<li><i style='background:" + c + "'></i>" + m.label(i) + "<small>" + (counts[i] || 0) + "</small></li>"; }).join("");
+    }
+    [].forEach.call(root.querySelectorAll("[data-mode]"), function (b) {
+      b.addEventListener("click", function () {
+        [].forEach.call(root.querySelectorAll("[data-mode]"), function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true"); mode = b.dataset.mode; paint();
+      });
+    });
+    panel.innerHTML = hint(); paint();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var m = document.querySelector(".hero-map"); if (m) drawMap(m);
     toc();
     var c = document.querySelector(".calc"); if (c) calculator(c);
     var lc = document.querySelector(".life"); if (lc) lifeCurve(lc);
     var yc = document.querySelector(".yr-chart"); if (yc) yearChart(yc);
+    var lm = document.querySelector(".lotmap"); if (lm) lotMap(lm);
     var lg = document.getElementById("lot-cards"); if (lg) lotTable(lg, document.getElementById("lots"));
   });
 })();

@@ -267,3 +267,25 @@ a.card:hover .card-go { text-decoration: underline; }
 .lot-sale .sale-date + .sale-none { align-self: end; }
 @media (max-width: 600px) { .lots > summary { grid-template-columns: 1fr; } .lots > summary::after { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .6rem; } }
 .lot-sale { min-height: 4.6rem; }
+
+/* ---------- lot map ---------- */
+.lotmap-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; margin-top: .5rem; }
+.lotmap-fig { margin: 0; background: var(--paper); border: 1px solid var(--curb); border-radius: var(--r-lg); padding: .75rem; }
+.lotmap-svg { display: block; width: 100%; height: auto; max-height: 78vh; }
+.lm-road-edge { fill: none; stroke: #9aa3a8; stroke-linecap: round; stroke-linejoin: round; }
+.lm-road { fill: none; stroke: var(--asphalt-2); stroke-linecap: round; stroke-linejoin: round; }
+.lm-road-line { fill: none; stroke: var(--line); }
+.lm-lot { stroke: #fff; stroke-width: 1.25; stroke-linejoin: round; cursor: pointer; transition: fill .2s; outline: none; }
+.lm-lot:hover, .lm-lot.on { stroke: var(--asphalt); stroke-width: 2.5; }
+.lm-lot.pin { stroke: var(--line); stroke-width: 3.5; paint-order: stroke; }
+.lm-lot:focus-visible { stroke: var(--line); stroke-width: 3.5; }
+.lm-num { font: 700 7.5px var(--body); pointer-events: none; }
+.lotmap-legend { list-style: none; margin: .75rem .25rem .25rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-size: .85rem; }
+.lotmap-legend li { display: flex; align-items: center; gap: .4rem; }
+.lotmap-legend i { width: 1rem; height: 1rem; border-radius: 3px; border: 1px solid rgba(43,47,51,.25); }
+.lotmap-legend small { color: var(--muted); }
+.lotmap-panel { position: sticky; top: 1rem; }
+.lotmap-hint { color: var(--muted); border: 1px dashed var(--curb); border-radius: var(--r-lg); padding: 1.5rem; margin: 0; }
+.lot-grid.one { grid-template-columns: minmax(0, 360px); margin: 0; }
+@media (max-width: 900px) { .lotmap-grid { grid-template-columns: 1fr; } .lotmap-panel { position: static; order: -1; } .lotmap-svg { max-height: none; } }
+@media (prefers-reduced-motion: reduce) { .lm-lot { transition: none; } }

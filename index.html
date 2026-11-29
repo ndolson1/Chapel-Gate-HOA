@@ -69,6 +69,25 @@
       <p class="small muted">Centerline length doesn't include the cul-de-sac bulb or the gate entry. The road plan adds an allowance for both when estimating paved area.</p>
     </section>
 
+    <section class="section" id="lot-map">
+      <h2>The neighborhood, house by house</h2>
+      <p>Each outline is a lot from the county parcel map. Point at one to see that home's details, or change what the colors show.</p>
+      <div class="lotmap">
+        <div class="lot-filter" role="group" aria-label="Color the map by">
+          <button type="button" aria-pressed="true" data-mode="yr">Year built</button>
+          <button type="button" aria-pressed="false" data-mode="sold">Last sold</button>
+          <button type="button" aria-pressed="false" data-mode="sf">Home size</button>
+        </div>
+        <div class="lotmap-grid">
+          <figure class="lotmap-fig">
+            <svg class="lotmap-svg" role="group" aria-label="Map of the 49 lots on Chapel Gate Drive and Emma Grace Lane"></svg>
+            <ul class="lotmap-legend" aria-label="Map key"></ul>
+          </figure>
+          <div class="lotmap-panel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="section">
       <details class="lots" id="lots">
         <summary><span class="lots-title">Every lot</span><span class="lots-hint">49 homes: year built, size and last recorded sale</span></summary>
