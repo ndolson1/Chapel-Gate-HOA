@@ -72,11 +72,12 @@
     <section class="section">
       <details class="lots" id="lots">
         <summary><span class="lots-title">Every lot</span><span class="lots-hint">49 homes: year built, size and last recorded sale</span></summary>
+        <div class="lots-body">
         <div class="lot-tools">
           <div class="lot-filter" role="group" aria-label="Filter by street">
             <button type="button" aria-pressed="true" data-street="">All 49</button>
-            <button type="button" aria-pressed="false" data-street="Emma Grace">Emma Grace Ln</button>
-            <button type="button" aria-pressed="false" data-street="Chapel Gate">Chapel Gate Dr</button>
+            <button type="button" aria-pressed="false" data-street="Emma Grace"><i class="dot emma"></i>Emma Grace Ln</button>
+            <button type="button" aria-pressed="false" data-street="Chapel Gate"><i class="dot chapel"></i>Chapel Gate Dr</button>
           </div>
           <div class="lot-filter" role="group" aria-label="Sort lots">
             <button type="button" aria-pressed="true" data-sort="lot">By lot number</button>
@@ -85,6 +86,7 @@
         </div>
         <ul class="lot-grid" id="lot-cards"></ul>
         <p class="small muted">Last sold is the most recent sale in the county's parcel record, so it can be a recent resale or the first sale from the builder. A lot with no price was a transfer for little or no money, such as between family or into a trust, and one with no date has none on file. The county layer's newest sale is from 2023, so later sales may be missing. Verify with the Register of Deeds.</p>
+        </div>
       </details>
     </section>
 

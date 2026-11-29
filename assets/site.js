@@ -194,17 +194,20 @@
     function date(s) { if (!s) return "None on file"; var p = s.split("-"); return MON[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
     function card(l) {
       var priced = l.sp && l.sp > 20000;
-      var price = !l.sd ? "" : priced ? money(l.sp) : "No price";
-      var ppsf = priced && l.sf ? money(l.sp / l.sf) + " per sq ft" : "";
-      var age = 2026 - l.yr;
-      return "<li class='lot-card'><header><span class='lot-no'>Lot " + l.lot + "</span><span class='lot-addr'>" + l.a + "</span></header><dl>" +
-        "<dt>Built</dt><dd>" + l.yr + " (" + age + " yrs)</dd>" +
-        "<dt>Lot size</dt><dd>" + l.ac.toFixed(2) + " acres</dd>" +
-        "<dt>Finished</dt><dd>" + l.sf.toLocaleString() + " sq ft</dd>" +
-        "<dt>Last sold</dt><dd class='sold'>" + date(l.sd) + "</dd>" +
-        (price ? "<dt>Sale price</dt><dd>" + price + "</dd>" : "") +
-        (ppsf ? "<dt>Per sq ft</dt><dd>" + ppsf.replace(" per sq ft", "") + "</dd>" : "") +
-        "</dl></li>";
+      var m = /^(\d+)\s+(.*)$/.exec(l.a) || [0, "", l.a];
+      var emma = l.a.indexOf("Emma Grace") > -1;
+      var sale;
+      if (!l.sd) sale = "<span class='sale-none'>No sale on file</span>";
+      else sale = "<span class='sale-date'>" + date(l.sd) + "</span>" +
+        (priced ? "<span class='sale-price'>" + money(l.sp) + "<small>" + money(l.sp / l.sf) + " per sq ft</small></span>"
+                : "<span class='sale-none'>No price recorded</span>");
+      return "<li class='lot-card " + (emma ? "st-emma" : "st-chapel") + "'>" +
+        "<header><span class='lot-num'>" + m[1] + "</span><span class='lot-street'>" + m[2] + "</span><span class='lot-tag'>Lot " + l.lot + "</span></header>" +
+        "<ul class='lot-stats'>" +
+        "<li><b>" + l.yr + "</b><span>built, " + (2026 - l.yr) + " yrs</span></li>" +
+        "<li><b>" + l.sf.toLocaleString() + "</b><span>sq ft</span></li>" +
+        "<li><b>" + l.ac.toFixed(2) + "</b><span>acres</span></li></ul>" +
+        "<div class='lot-sale'><span class='sale-label'>Last sold</span>" + sale + "</div></li>";
     }
     var street = "", sort = "lot";
     function render() {
